@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Community Board | Garden Commons{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h1>Community Board</h1>
+    {% if current_user.role == 'admin' %}
+    <a href="{{ url_for('announcements.create') }}" class="btn btn-primary">+ New Announcement</a>
+    {% endif %}
+</div>
+
+<div class="grid">
+    {% for post in announcements %}
+    <div class="card {% if post.is_pinned %}pinned{% endif %}">
+        <h3>{% if post.is_pinned %}📌 {% endif %}{{ post.title }}</h3>
+        <p style="font-size: 0.85rem; color: #666; margin-bottom: 1rem;">
+            Posted by {{ post.author.username }} on {{ post.created_at.strftime('%B %d, %Y') }}
+        </p>
+        <p>{{ post.content }}</p>
+    </div>
+    {% else %}
+    <p>No community announcements.</p>
+    {% endfor %}
+</div>
+{% endblock %}

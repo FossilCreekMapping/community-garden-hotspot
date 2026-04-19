@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Plants | Garden Commons{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h1>Plant Tracking</h1>
+    {% if current_user.role == 'admin' %}
+    <a href="{{ url_for('plants.create') }}" class="btn btn-primary">+ Add Plant</a>
+    {% endif %}
+</div>
+
+{% if plants %}
+<div class="grid">
+    {% for plant in plants %}
+    <div class="card">
+        <h3>{{ plant.name }} <small style="font-size: 0.8rem; color: #666; font-weight: normal;">{{ plant.species }}</small></h3>
+        <p style="margin-top: 0.5rem; display: flex; justify-content: space-between; align-items: center;">
+            <span>Zone: {{ plant.zone.name if plant.zone else 'Unassigned' }}</span>
+            <span class="badge badge-pending">{{ plant.status|capitalize }}</span>
+        </p>
+        {% if plant.date_planted %}
+        <p style="font-size: 0.85rem; margin-top: 0.5rem;">Planted: {{ plant.date_planted }}</p>
+        {% endif %}
+        
+        <form method="POST" action="{{ url_for('plants.update_status', id=plant.id) }}" style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #eee;">
+            <div style="display: flex; gap: 0.5rem;">
+                <select name="status" class="form-control" style="padding: 0.25rem;">
+                    <option value="growing" {% if plant.status == 'growing' %}selected{% endif %}>Growing</option>
+                    <option value="harvested" {% if plant.status == 'harvested' %}selected{% endif %}>Harvested</option>
+                    <option value="failed" {% if plant.status == 'failed' %}selected{% endif %}>Failed</option>
+                    <option value="dormant" {% if plant.status == 'dormant' %}selected{% endif %}>Dormant</option>
+                    <option value="transplanted" {% if plant.status == 'transplanted' %}selected{% endif %}>Transplanted</option>
+                </select>
+                <button type="submit" class="btn btn-secondary" style="padding: 0.25rem 0.5rem; font-size: 0.8rem;">Update</button>
+            </div>
+        </form>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<p>No plants have been added to the tracker yet.</p>
+{% endif %}
+{% endblock %}

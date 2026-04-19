@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Work Logs | Garden Commons{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h1>All Work Logs</h1>
+    <a href="{{ url_for('work_logs.create') }}" class="btn btn-primary">+ Log Work</a>
+</div>
+
+{% if logs %}
+<div class="grid">
+    {% for log in logs %}
+    <div class="card">
+        <p><strong>{{ log.volunteer.username }}</strong></p>
+        <p>Date: {{ log.date }} | Hours: {{ log.hours }}</p>
+        <p style="margin-top: 0.5rem;">{{ log.description }}</p>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<p>No work logs have been submitted yet.</p>
+{% endif %}
+{% endblock %}

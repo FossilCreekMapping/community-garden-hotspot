@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Tasks | Garden Commons{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h1>Garden Tasks</h1>
+    <a href="{{ url_for('tasks.create') }}" class="btn btn-primary">+ New Task</a>
+</div>
+
+{% if tasks %}
+<div class="grid">
+    {% for task in tasks %}
+    <div class="card">
+        <h3>{{ task.title }}</h3>
+        <p style="margin-top: 0.5rem; margin-bottom: 1rem;">
+            Priority: <span class="badge badge-{{ task.priority }}">{{ task.priority|capitalize }}</span>
+            Status: <span class="badge badge-{{ 'completed' if task.status == 'completed' else 'pending' }}">{{ task.status|capitalize }}</span>
+        </p>
+        <p>{{ task.description }}</p>
+        {% if task.due_date %}
+        <p style="font-size: 0.85rem; color: #666; margin-top: 0.5rem;">Due: {{ task.due_date }}</p>
+        {% endif %}
+        
+        <p style="font-size: 0.85rem; margin-top: 1rem;">
+            Assigned to:
+            {% for u in task.assignees %}
+                <strong>{{ u.username }}</strong>{% if not loop.last %}, {% endif %}
+            {% else %}
+                <em>Unassigned</em>
+            {% endfor %}
+        </p>
+
+        {% if task.status != 'completed' %}
+            <form method="POST" action="{{ url_for('tasks.complete', id=task.id) }}" style="margin-top: 1rem;">
+                <button type="submit" class="btn btn-primary" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">Mark Completed</button>
+            </form>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<p>No tasks! Everything is done.</p>
+{% endif %}
+{% endblock %}

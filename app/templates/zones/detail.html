@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}{{ zone.name }} | Zones{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-bottom: 2rem;">
+    <h1>{{ zone.name }}</h1>
+    <p>{{ zone.description }}</p>
+    <a href="{{ url_for('zones.index') }}" class="btn btn-secondary" style="margin-top: 1rem;">Back</a>
+</div>
+
+<h2>Plants in this Zone</h2>
+<div class="grid">
+    {% for plant in zone.plants %}
+    <div class="card">
+        <h4>{{ plant.name }} ({{ plant.species }})</h4>
+        <p><strong>Status:</strong> <span class="badge badge-{{ plant.status }}">{{ plant.status|capitalize }}</span></p>
+        <p><strong>Planted:</strong> {{ plant.date_planted }}</p>
+    </div>
+    {% else %}
+    <p>No plants tracked in this zone yet.</p>
+    {% endfor %}
+</div>
+{% endblock %}

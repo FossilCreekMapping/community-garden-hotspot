@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Garden Commons{% endblock %}
+
+{% block content %}
+<h1>Welcome back, {{ current_user.username }}!</h1>
+
+<div class="grid" style="margin-bottom: 2rem;">
+    <div class="card stat-card">
+        <h3>My Pending Tasks</h3>
+        <div class="stat-value">{{ my_tasks }}</div>
+    </div>
+    <div class="card stat-card">
+        <h3>Total Volunteered</h3>
+        <div class="stat-value">{{ total_hours }} hrs</div>
+    </div>
+    <div class="card stat-card">
+        <h3>Growing Plants</h3>
+        <div class="stat-value">{{ growing_plants }}</div>
+    </div>
+</div>
+
+<div class="grid">
+    <div>
+        <h2>📋 Pending Tasks</h2>
+        {% if tasks %}
+            {% for task in tasks %}
+            <div class="card" style="margin-bottom: 1rem;">
+                <h4 style="margin-bottom: 0.5rem; display: flex; justify-content: space-between;">
+                    {{ task.title }}
+                    <span class="badge badge-{{ task.priority }}">{{ task.priority|capitalize }}</span>
+                </h4>
+                <p style="font-size: 0.9rem; color: #555;">{{ task.description }}</p>
+                {% if task.due_date %}
+                <p style="font-size: 0.85rem; margin-top: 0.5rem;"><strong>Due:</strong> {{ task.due_date }}</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+            <a href="{{ url_for('tasks.index') }}" class="btn btn-secondary" style="margin-top: 1rem;">View All Tasks</a>
+        {% else %}
+            <p>No pending tasks! <a href="{{ url_for('tasks.create') }}">Create one?</a></p>
+        {% endif %}
+    </div>
+
+    <div>
+        <h2>📢 Community Board</h2>
+        {% if announcements %}
+            {% for post in announcements %}
+            <div class="card {% if post.is_pinned %}pinned{% endif %}" style="margin-bottom: 1rem;">
+                <h4 style="margin-bottom: 0.5rem;">
+                    {% if post.is_pinned %}📌 {% endif %}{{ post.title }}
+                </h4>
+                <p style="font-size: 0.9rem;">{{ post.content }}</p>
+                <small style="color: #666; margin-top: 0.5rem; display: block;">Posted by {{ post.author.username }} on {{ post.created_at.strftime('%Y-%m-%d') }}</small>
+            </div>
+            {% endfor %}
+            <a href="{{ url_for('announcements.index') }}" class="btn btn-secondary" style="margin-top: 1rem;">View All Announcements</a>
+        {% else %}
+            <p>No new announcements.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

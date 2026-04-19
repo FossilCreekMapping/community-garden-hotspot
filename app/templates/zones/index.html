@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Garden Zones{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h1>Garden Zones</h1>
+    {% if current_user.role == 'admin' %}
+    <a href="{{ url_for('zones.create') }}" class="btn btn-primary">+ New Zone</a>
+    {% endif %}
+</div>
+
+{% if zones %}
+<div class="grid">
+    {% for zone in zones %}
+    <div class="card">
+        <h3><a href="{{ url_for('zones.detail', id=zone.id) }}" style="text-decoration: none; color: inherit;">{{ zone.name }}</a></h3>
+        <p style="margin-top: 0.5rem;">{{ zone.description }}</p>
+        <p style="font-size: 0.85rem; color: #666; margin-top: 1rem;">{{ zone.plants.count() }} plants tracked here.</p>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<p>No garden zones defined yet.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Profile | Garden Commons{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-bottom: 2rem;">
+    <h1>{{ current_user.username }}'s Profile</h1>
+    <p><strong>Role:</strong> <span class="badge badge-pending">{{ current_user.role|capitalize }}</span></p>
+    <p><strong>Total Contribution:</strong> {{ total_hours }} hours</p>
+    <a href="{{ url_for('work_logs.create') }}" class="btn btn-primary" style="margin-top: 1rem;">Log Work Hours</a>
+</div>
+
+<h2>Recent Activity Log</h2>
+{% if logs %}
+<div class="grid">
+    {% for log in logs %}
+    <div class="card" style="padding: 1rem;">
+        <p style="font-weight: bold; margin-bottom: 0.5rem;">{{ log.date }} - {{ log.hours }} hours</p>
+        <p style="font-size: 0.9rem;">{{ log.description }}</p>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<p>No work logs found. Start helping out around the garden!</p>
+{% endif %}
+{% endblock %}
