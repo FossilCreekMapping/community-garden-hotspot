@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Photo Gallery | Garden Commons{% endblock %}
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <h1>📸 Garden Gallery</h1>
+    <a href="{{ url_for('photos.upload') }}" class="btn btn-primary">+ Upload Photo</a>
+</div>
+
+<div class="filter-bar" style="margin: 1rem 0;">
+    <a href="{{ url_for('photos.index') }}" class="btn btn-sm {% if not zone_filter %}btn-primary{% else %}btn-secondary{% endif %}">All Zones</a>
+    {% for zone in zones %}
+    <a href="{{ url_for('photos.index', zone=zone.id) }}" class="btn btn-sm {% if zone_filter == zone.id %}btn-primary{% else %}btn-secondary{% endif %}">{{ zone.name }}</a>
+    {% endfor %}
+</div>
+
+{% if photos %}
+<div class="photo-grid">
+    {% for photo in photos %}
+    <div class="photo-card">
+        <img src="{{ url_for('static', filename='uploads/' + photo.filename) }}" alt="{{ photo.caption or 'Garden photo' }}" class="photo-img" loading="lazy">
+        <div class="photo-info">
+            {% if photo.caption %}<p class="photo-caption">{{ photo.caption }}</p>{% endif %}
+            <small>{{ photo.uploader.username }} · {{ photo.created_at.strftime('%b %d, %Y') }}{% if photo.zone %} · {{ photo.zone.name }}{% endif %}</small>
+            {% if photo.uploaded_by == current_user.id or current_user.role == 'admin' %}
+            <form method="POST" action="{{ url_for('photos.delete', id=photo.id) }}" class="inline-form" onsubmit="return confirm('Delete this photo?')">
+                <button type="submit" class="btn-icon btn-danger-icon" title="Delete">🗑️</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<p class="empty-state">No photos yet. Be the first to capture the garden! 📷</p>
+{% endif %}
+{% endblock %}

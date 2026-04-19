@@ -36,3 +36,37 @@ def create():
         return redirect(url_for('announcements.index'))
         
     return render_template('announcements/create.html')
+
+@announcements.route('/<int:id>/edit', methods=['GET', 'POST'])
+@login_required
+def edit(id):
+    post = db.session.get(Announcement, id)
+    if not post:
+        flash('Announcement not found', 'danger')
+        return redirect(url_for('announcements.index'))
+    if current_user.role != 'admin' and post.author_id != current_user.id:
+        flash('Not authorized', 'danger')
+        return redirect(url_for('announcements.index'))
+    if request.method == 'POST':
+        post.title = request.form.get('title')
+        post.content = request.form.get('content')
+        post.is_pinned = 'is_pinned' in request.form
+        db.session.commit()
+        flash('Announcement updated.', 'success')
+        return redirect(url_for('announcements.index'))
+    return render_template('announcements/edit.html', post=post)
+
+@announcements.route('/<int:id>/delete', methods=['POST'])
+@login_required
+def delete(id):
+    post = db.session.get(Announcement, id)
+    if not post:
+        flash('Announcement not found', 'danger')
+        return redirect(url_for('announcements.index'))
+    if current_user.role != 'admin' and post.author_id != current_user.id:
+        flash('Not authorized', 'danger')
+        return redirect(url_for('announcements.index'))
+    db.session.delete(post)
+    db.session.commit()
+    flash('Announcement deleted.', 'success')
+    return redirect(url_for('announcements.index'))

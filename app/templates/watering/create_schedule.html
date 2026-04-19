@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Create Watering Schedule | Garden Commons{% endblock %}
+{% block content %}
+<h1>💧 New Watering Schedule</h1>
+<div class="card form-card">
+    <form method="POST">
+        <div class="form-group">
+            <label for="zone_id">Zone</label>
+            <select name="zone_id" id="zone_id" class="form-control" required>
+                <option value="">Select a zone...</option>
+                {% for zone in zones %}
+                <option value="{{ zone.id }}">{{ zone.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="frequency">Frequency</label>
+                <select name="frequency" id="frequency" class="form-control" required>
+                    <option value="daily">Daily</option>
+                    <option value="every_other_day">Every Other Day</option>
+                    <option value="weekly">Weekly (specific day)</option>
+                    <option value="as_needed">As Needed</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="assigned_day">Day (if weekly)</label>
+                <select name="assigned_day" id="assigned_day" class="form-control">
+                    <option value="">N/A</option>
+                    <option value="monday">Monday</option>
+                    <option value="tuesday">Tuesday</option>
+                    <option value="wednesday">Wednesday</option>
+                    <option value="thursday">Thursday</option>
+                    <option value="friday">Friday</option>
+                    <option value="saturday">Saturday</option>
+                    <option value="sunday">Sunday</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="notes">Notes</label>
+            <textarea name="notes" id="notes" class="form-control" rows="3" placeholder="e.g., Deep water the tomatoes, light mist for seedlings"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Create Schedule</button>
+        <a href="{{ url_for('watering.index') }}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

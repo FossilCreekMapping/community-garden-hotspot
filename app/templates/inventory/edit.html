@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Edit Inventory Item | Garden Commons{% endblock %}
+{% block content %}
+<h1>Edit: {{ item.item_name }}</h1>
+<div class="card form-card">
+    <form method="POST">
+        <div class="form-group">
+            <label for="item_name">Item Name</label>
+            <input type="text" name="item_name" id="item_name" class="form-control" value="{{ item.item_name }}" required>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="quantity">Quantity</label>
+                <input type="number" name="quantity" id="quantity" class="form-control" value="{{ item.quantity }}" min="0">
+            </div>
+            <div class="form-group">
+                <label for="condition">Condition</label>
+                <select name="condition" id="condition" class="form-control">
+                    <option value="good" {% if item.condition == 'good' %}selected{% endif %}>Good</option>
+                    <option value="fair" {% if item.condition == 'fair' %}selected{% endif %}>Fair</option>
+                    <option value="poor" {% if item.condition == 'poor' %}selected{% endif %}>Poor</option>
+                    <option value="needs_repair" {% if item.condition == 'needs_repair' %}selected{% endif %}>Needs Repair</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="location">Location</label>
+            <input type="text" name="location" id="location" class="form-control" value="{{ item.location or '' }}">
+        </div>
+        <div class="form-group">
+            <label for="notes">Notes</label>
+            <textarea name="notes" id="notes" class="form-control" rows="3">{{ item.notes or '' }}</textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+        <a href="{{ url_for('inventory.index') }}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

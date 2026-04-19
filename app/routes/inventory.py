@@ -31,3 +31,33 @@ def create():
         return redirect(url_for('inventory.index'))
         
     return render_template('inventory/create.html')
+
+@inventory.route('/<int:id>/edit', methods=['GET', 'POST'])
+@login_required
+def edit(id):
+    item = db.session.get(InventoryItem, id)
+    if not item:
+        flash('Item not found', 'danger')
+        return redirect(url_for('inventory.index'))
+    if request.method == 'POST':
+        item.item_name = request.form.get('item_name')
+        item.quantity = request.form.get('quantity', 0, type=int)
+        item.condition = request.form.get('condition')
+        item.location = request.form.get('location')
+        item.notes = request.form.get('notes')
+        db.session.commit()
+        flash('Item updated.', 'success')
+        return redirect(url_for('inventory.index'))
+    return render_template('inventory/edit.html', item=item)
+
+@inventory.route('/<int:id>/delete', methods=['POST'])
+@login_required
+def delete(id):
+    item = db.session.get(InventoryItem, id)
+    if not item:
+        flash('Item not found', 'danger')
+        return redirect(url_for('inventory.index'))
+    db.session.delete(item)
+    db.session.commit()
+    flash('Item removed.', 'success')
+    return redirect(url_for('inventory.index'))

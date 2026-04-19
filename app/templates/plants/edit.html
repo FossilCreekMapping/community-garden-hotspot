@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Edit Plant | Garden Commons{% endblock %}
+{% block content %}
+<h1>Edit Plant: {{ plant.name }}</h1>
+<div class="card form-card">
+    <form method="POST">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="name">Plant Name</label>
+                <input type="text" name="name" id="name" class="form-control" value="{{ plant.name }}" required>
+            </div>
+            <div class="form-group">
+                <label for="species">Species</label>
+                <input type="text" name="species" id="species" class="form-control" value="{{ plant.species or '' }}">
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="zone_id">Zone</label>
+            <select name="zone_id" id="zone_id" class="form-control">
+                <option value="">No zone</option>
+                {% for zone in zones %}
+                <option value="{{ zone.id }}" {% if plant.zone_id == zone.id %}selected{% endif %}>{{ zone.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="date_planted">Date Planted</label>
+                <input type="date" name="date_planted" id="date_planted" class="form-control" value="{{ plant.date_planted or '' }}">
+            </div>
+            <div class="form-group">
+                <label for="expected_harvest_date">Expected Harvest</label>
+                <input type="date" name="expected_harvest_date" id="expected_harvest_date" class="form-control" value="{{ plant.expected_harvest_date or '' }}">
+            </div>
+            <div class="form-group">
+                <label for="days_to_maturity">Days to Maturity</label>
+                <input type="number" name="days_to_maturity" id="days_to_maturity" class="form-control" value="{{ plant.days_to_maturity or '' }}">
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="notes">Notes</label>
+            <textarea name="notes" id="notes" class="form-control" rows="3">{{ plant.notes or '' }}</textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+        <a href="{{ url_for('plants.index') }}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

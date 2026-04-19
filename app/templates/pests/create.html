@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Report Pest Issue | Garden Commons{% endblock %}
+{% block content %}
+<h1>🐛 Report a Pest or Disease</h1>
+<div class="card form-card">
+    <form method="POST">
+        <div class="form-group">
+            <label for="pest_name">Pest / Disease Name</label>
+            <input type="text" name="pest_name" id="pest_name" class="form-control" required placeholder="e.g., Aphids, Powdery Mildew, Tomato Hornworm">
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="zone_id">Zone Affected</label>
+                <select name="zone_id" id="zone_id" class="form-control" required>
+                    <option value="">Select zone...</option>
+                    {% for zone in zones %}
+                    <option value="{{ zone.id }}">{{ zone.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="severity">Severity</label>
+                <select name="severity" id="severity" class="form-control">
+                    <option value="low">Low — Minor, cosmetic</option>
+                    <option value="medium" selected>Medium — Affecting growth</option>
+                    <option value="high">High — Spreading rapidly</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="date_reported">Date Noticed</label>
+            <input type="date" name="date_reported" id="date_reported" class="form-control">
+        </div>
+        <div class="form-group">
+            <label for="description">Description</label>
+            <textarea name="description" id="description" class="form-control" rows="3" placeholder="What does it look like? Which plants are affected?"></textarea>
+        </div>
+        <div class="form-group">
+            <label for="treatment">Treatment Applied (if any)</label>
+            <textarea name="treatment" id="treatment" class="form-control" rows="2" placeholder="e.g., Sprayed with neem oil, hand-picked"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Submit Report</button>
+        <a href="{{ url_for('pests.index') }}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

@@ -1,45 +1,74 @@
 {% extends "base.html" %}
-
 {% block title %}Tasks | Garden Commons{% endblock %}
-
 {% block content %}
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
-    <h1>Garden Tasks</h1>
-    <a href="{{ url_for('tasks.create') }}" class="btn btn-primary">+ New Task</a>
+<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <h1>📋 Tasks</h1>
+    <a href="{{ url_for('tasks.create') }}" class="btn btn-primary">+ Create Task</a>
+</div>
+
+<div class="filter-bar" style="margin: 1rem 0;">
+    <form method="GET" action="{{ url_for('tasks.index') }}" class="filter-form">
+        <select name="status" class="form-control form-control-sm">
+            <option value="">All Statuses</option>
+            <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+            <option value="in_progress" {% if status_filter == 'in_progress' %}selected{% endif %}>In Progress</option>
+            <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>Completed</option>
+        </select>
+        <select name="priority" class="form-control form-control-sm">
+            <option value="">All Priorities</option>
+            <option value="urgent" {% if priority_filter == 'urgent' %}selected{% endif %}>Urgent</option>
+            <option value="high" {% if priority_filter == 'high' %}selected{% endif %}>High</option>
+            <option value="medium" {% if priority_filter == 'medium' %}selected{% endif %}>Medium</option>
+            <option value="low" {% if priority_filter == 'low' %}selected{% endif %}>Low</option>
+        </select>
+        <label class="filter-checkbox">
+            <input type="checkbox" name="mine" value="1" {% if mine_only %}checked{% endif %}> My Tasks
+        </label>
+        <button type="submit" class="btn btn-sm btn-primary">Filter</button>
+        {% if status_filter or priority_filter or mine_only %}
+        <a href="{{ url_for('tasks.index') }}" class="btn btn-sm btn-secondary">Clear</a>
+        {% endif %}
+    </form>
 </div>
 
 {% if tasks %}
 <div class="grid">
     {% for task in tasks %}
-    <div class="card">
-        <h3>{{ task.title }}</h3>
-        <p style="margin-top: 0.5rem; margin-bottom: 1rem;">
-            Priority: <span class="badge badge-{{ task.priority }}">{{ task.priority|capitalize }}</span>
-            Status: <span class="badge badge-{{ 'completed' if task.status == 'completed' else 'pending' }}">{{ task.status|capitalize }}</span>
-        </p>
-        <p>{{ task.description }}</p>
-        {% if task.due_date %}
-        <p style="font-size: 0.85rem; color: #666; margin-top: 0.5rem;">Due: {{ task.due_date }}</p>
+    <div class="card task-card">
+        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem;">
+            <h3 style="margin-bottom: 0;">{{ task.title }}</h3>
+            <div style="display: flex; gap: 0.25rem;">
+                <span class="badge badge-{{ task.priority }}">{{ task.priority|capitalize }}</span>
+                <span class="badge badge-{{ task.status }}">{{ task.status.replace('_',' ')|capitalize }}</span>
+            </div>
+        </div>
+        {% if task.description %}<p style="font-size: 0.9rem; color: #555;">{{ task.description }}</p>{% endif %}
+        {% if task.due_date %}<p style="font-size: 0.85rem;"><strong>Due:</strong> {{ task.due_date }}</p>{% endif %}
+        {% if task.assignees.count() > 0 %}
+        <p style="font-size: 0.85rem;"><strong>Assigned:</strong> {{ task.assignees.all()|map(attribute='username')|join(', ') }}</p>
         {% endif %}
-        
-        <p style="font-size: 0.85rem; margin-top: 1rem;">
-            Assigned to:
-            {% for u in task.assignees %}
-                <strong>{{ u.username }}</strong>{% if not loop.last %}, {% endif %}
-            {% else %}
-                <em>Unassigned</em>
-            {% endfor %}
-        </p>
 
-        {% if task.status != 'completed' %}
-            <form method="POST" action="{{ url_for('tasks.complete', id=task.id) }}" style="margin-top: 1rem;">
-                <button type="submit" class="btn btn-primary" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">Mark Completed</button>
+        <div style="margin-top: 0.75rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            {% if task.status != 'completed' %}
+                {% if task.status == 'pending' %}
+                <form method="POST" action="{{ url_for('tasks.update_status', id=task.id) }}" class="inline-form">
+                    <input type="hidden" name="status" value="in_progress">
+                    <button type="submit" class="btn btn-sm btn-secondary">▶ Start</button>
+                </form>
+                {% endif %}
+                <form method="POST" action="{{ url_for('tasks.complete', id=task.id) }}" class="inline-form" onsubmit="return confirm('Mark as completed?')">
+                    <button type="submit" class="btn btn-sm btn-primary">✅ Complete</button>
+                </form>
+            {% endif %}
+            <a href="{{ url_for('tasks.edit', id=task.id) }}" class="btn btn-sm btn-secondary">Edit</a>
+            <form method="POST" action="{{ url_for('tasks.delete', id=task.id) }}" class="inline-form" onsubmit="return confirm('Delete this task?')">
+                <button type="submit" class="btn btn-sm btn-danger-sm">Delete</button>
             </form>
-        {% endif %}
+        </div>
     </div>
     {% endfor %}
 </div>
 {% else %}
-<p>No tasks! Everything is done.</p>
+<p class="empty-state">No tasks match your filters. <a href="{{ url_for('tasks.create') }}">Create one?</a></p>
 {% endif %}
 {% endblock %}

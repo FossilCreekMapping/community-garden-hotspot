@@ -1,26 +1,34 @@
 {% extends "base.html" %}
-
-{% block title %}Community Board | Garden Commons{% endblock %}
-
+{% block title %}Announcements | Garden Commons{% endblock %}
 {% block content %}
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
-    <h1>Community Board</h1>
+<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <h1>📢 Community Board</h1>
     {% if current_user.role == 'admin' %}
-    <a href="{{ url_for('announcements.create') }}" class="btn btn-primary">+ New Announcement</a>
+    <a href="{{ url_for('announcements.create') }}" class="btn btn-primary">+ Post Announcement</a>
     {% endif %}
 </div>
 
-<div class="grid">
+{% if announcements %}
+<div class="grid" style="margin-top: 1.5rem;">
     {% for post in announcements %}
     <div class="card {% if post.is_pinned %}pinned{% endif %}">
         <h3>{% if post.is_pinned %}📌 {% endif %}{{ post.title }}</h3>
-        <p style="font-size: 0.85rem; color: #666; margin-bottom: 1rem;">
-            Posted by {{ post.author.username }} on {{ post.created_at.strftime('%B %d, %Y') }}
-        </p>
-        <p>{{ post.content }}</p>
+        <p style="font-size: 0.9rem;">{{ post.content }}</p>
+        <small style="color: #666; display: block; margin-top: 0.5rem;">
+            Posted by {{ post.author.username }} on {{ post.created_at.strftime('%b %d, %Y') }}
+        </small>
+        {% if current_user.role == 'admin' or post.author_id == current_user.id %}
+        <div style="margin-top: 0.75rem; display: flex; gap: 0.5rem;">
+            <a href="{{ url_for('announcements.edit', id=post.id) }}" class="btn btn-sm btn-secondary">Edit</a>
+            <form method="POST" action="{{ url_for('announcements.delete', id=post.id) }}" class="inline-form" onsubmit="return confirm('Delete this announcement?')">
+                <button type="submit" class="btn btn-sm btn-danger-sm">Delete</button>
+            </form>
+        </div>
+        {% endif %}
     </div>
-    {% else %}
-    <p>No community announcements.</p>
     {% endfor %}
 </div>
+{% else %}
+<p class="empty-state">No announcements yet.</p>
+{% endif %}
 {% endblock %}

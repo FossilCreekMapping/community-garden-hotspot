@@ -15,7 +15,7 @@ def index():
 @login_required
 def create():
     if current_user.role != 'admin':
-        flash('Admin layout action only', 'danger')
+        flash('Admin action only', 'danger')
         return redirect(url_for('zones.index'))
 
     if request.method == 'POST':
@@ -42,3 +42,36 @@ def detail(id):
         flash('Zone not found', 'danger')
         return redirect(url_for('zones.index'))
     return render_template('zones/detail.html', zone=zone)
+
+@zones.route('/<int:id>/edit', methods=['GET', 'POST'])
+@login_required
+def edit(id):
+    if current_user.role != 'admin':
+        flash('Admin action only', 'danger')
+        return redirect(url_for('zones.index'))
+    zone = db.session.get(Zone, id)
+    if not zone:
+        flash('Zone not found', 'danger')
+        return redirect(url_for('zones.index'))
+    if request.method == 'POST':
+        zone.name = request.form.get('name')
+        zone.description = request.form.get('description')
+        db.session.commit()
+        flash('Zone updated successfully!', 'success')
+        return redirect(url_for('zones.detail', id=zone.id))
+    return render_template('zones/edit.html', zone=zone)
+
+@zones.route('/<int:id>/delete', methods=['POST'])
+@login_required
+def delete(id):
+    if current_user.role != 'admin':
+        flash('Admin action only', 'danger')
+        return redirect(url_for('zones.index'))
+    zone = db.session.get(Zone, id)
+    if not zone:
+        flash('Zone not found', 'danger')
+        return redirect(url_for('zones.index'))
+    db.session.delete(zone)
+    db.session.commit()
+    flash('Zone deleted.', 'success')
+    return redirect(url_for('zones.index'))

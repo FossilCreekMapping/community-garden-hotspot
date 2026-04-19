@@ -3,32 +3,73 @@
 {% block title %}Dashboard | Garden Commons{% endblock %}
 
 {% block content %}
-<h1>Welcome back, {{ current_user.username }}!</h1>
+<h1>Welcome back, {{ current_user.username }}! 🌿</h1>
 
-<div class="grid" style="margin-bottom: 2rem;">
+{% if active_pests %}
+<div class="pest-alert-banner">
+    <strong>⚠️ Active Pest Alerts:</strong>
+    {% for pest in active_pests %}
+        <span class="pest-alert-item badge badge-{{ pest.severity }}">{{ pest.pest_name }} in {{ pest.zone.name }}</span>
+    {% endfor %}
+    <a href="{{ url_for('pests.index') }}" class="pest-alert-link">View Details →</a>
+</div>
+{% endif %}
+
+<div class="grid stats-grid" style="margin-bottom: 2rem;">
     <div class="card stat-card">
-        <h3>My Pending Tasks</h3>
+        <h3>📋 My Tasks</h3>
         <div class="stat-value">{{ my_tasks }}</div>
+        <a href="{{ url_for('tasks.index', mine='1') }}" class="stat-link">View my tasks →</a>
     </div>
     <div class="card stat-card">
-        <h3>Total Volunteered</h3>
-        <div class="stat-value">{{ total_hours }} hrs</div>
+        <h3>⏱️ Hours Volunteered</h3>
+        <div class="stat-value">{{ total_hours }}</div>
+        <a href="{{ url_for('work_logs.create') }}" class="stat-link">Log hours →</a>
     </div>
     <div class="card stat-card">
-        <h3>Growing Plants</h3>
+        <h3>🌱 Growing Plants</h3>
         <div class="stat-value">{{ growing_plants }}</div>
+        <a href="{{ url_for('plants.index', status='growing') }}" class="stat-link">View plants →</a>
+    </div>
+    <div class="card stat-card stat-card-harvest">
+        <h3>🥕 Total Harvested</h3>
+        <div class="stat-value">{{ "%.1f"|format(total_harvest_lbs) }} <small>lbs</small></div>
+        <a href="{{ url_for('harvest.index') }}" class="stat-link">Harvest log →</a>
+    </div>
+    <div class="card stat-card stat-card-donate">
+        <h3>🤝 Donated</h3>
+        <div class="stat-value">{{ "%.1f"|format(total_donated_lbs) }} <small>lbs</small></div>
+    </div>
+    <div class="card stat-card stat-card-water">
+        <h3>💧 Watering Today</h3>
+        <div class="stat-value">{{ watering_done }}/{{ watering_needed }}</div>
+        <a href="{{ url_for('watering.index') }}" class="stat-link">Check in →</a>
     </div>
 </div>
 
-<div class="grid">
+{% if user_badges %}
+<div class="badges-bar">
+    <strong>Your Badges:</strong>
+    {% for badge in user_badges %}
+        <span class="badge-icon" title="{{ badge.description }}">{{ badge.badge_icon }}</span>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="grid dashboard-grid">
     <div>
         <h2>📋 Pending Tasks</h2>
         {% if tasks %}
             {% for task in tasks %}
-            <div class="card" style="margin-bottom: 1rem;">
-                <h4 style="margin-bottom: 0.5rem; display: flex; justify-content: space-between;">
+            <div class="card task-card" style="margin-bottom: 1rem;">
+                <h4 style="margin-bottom: 0.5rem; display: flex; justify-content: space-between; align-items: center;">
                     {{ task.title }}
-                    <span class="badge badge-{{ task.priority }}">{{ task.priority|capitalize }}</span>
+                    <div>
+                        {% if task.status == 'in_progress' %}
+                            <span class="badge badge-in-progress">In Progress</span>
+                        {% endif %}
+                        <span class="badge badge-{{ task.priority }}">{{ task.priority|capitalize }}</span>
+                    </div>
                 </h4>
                 <p style="font-size: 0.9rem; color: #555;">{{ task.description }}</p>
                 {% if task.due_date %}
@@ -38,7 +79,7 @@
             {% endfor %}
             <a href="{{ url_for('tasks.index') }}" class="btn btn-secondary" style="margin-top: 1rem;">View All Tasks</a>
         {% else %}
-            <p>No pending tasks! <a href="{{ url_for('tasks.create') }}">Create one?</a></p>
+            <p class="empty-state">No pending tasks! <a href="{{ url_for('tasks.create') }}">Create one?</a></p>
         {% endif %}
     </div>
 
@@ -56,8 +97,29 @@
             {% endfor %}
             <a href="{{ url_for('announcements.index') }}" class="btn btn-secondary" style="margin-top: 1rem;">View All Announcements</a>
         {% else %}
-            <p>No new announcements.</p>
+            <p class="empty-state">No new announcements.</p>
         {% endif %}
+
+        {% if leaderboard %}
+        <h2 style="margin-top: 2rem;">🏆 Volunteer Leaderboard</h2>
+        <div class="card leaderboard-card">
+            <ol class="leaderboard-list">
+                {% for username, hours in leaderboard %}
+                <li>
+                    <span class="lb-name">{% if loop.index == 1 %}🥇{% elif loop.index == 2 %}🥈{% elif loop.index == 3 %}🥉{% else %}{{ loop.index }}.{% endif %} {{ username }}</span>
+                    <span class="lb-hours">{{ "%.1f"|format(hours) }} hrs</span>
+                </li>
+                {% endfor %}
+            </ol>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div id="weather-widget" class="card weather-card" style="margin-top: 2rem;">
+    <h3>🌤️ Local Weather</h3>
+    <div id="weather-content">
+        <p class="loading-text">Loading forecast...</p>
     </div>
 </div>
 {% endblock %}

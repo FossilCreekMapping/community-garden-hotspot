@@ -1,35 +1,50 @@
 {% extends "base.html" %}
-
 {% block title %}Inventory | Garden Commons{% endblock %}
-
 {% block content %}
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
-    <h1>Garden Inventory</h1>
+<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <h1>🧰 Tool & Supply Inventory</h1>
     <a href="{{ url_for('inventory.create') }}" class="btn btn-primary">+ Add Item</a>
 </div>
 
 {% if items %}
-<table style="width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
-    <thead style="background: var(--forest-green); color: white;">
-        <tr>
-            <th style="padding: 1rem; text-align: left;">Item Name</th>
-            <th style="padding: 1rem; text-align: left;">Qty</th>
-            <th style="padding: 1rem; text-align: left;">Condition</th>
-            <th style="padding: 1rem; text-align: left;">Location</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for item in items %}
-        <tr style="border-bottom: 1px solid #eee;">
-            <td style="padding: 1rem;">{{ item.item_name }}</td>
-            <td style="padding: 1rem;">{{ item.quantity }}</td>
-            <td style="padding: 1rem;"><span class="badge badge-medium">{{ item.condition }}</span></td>
-            <td style="padding: 1rem;">{{ item.location }}</td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
+<div class="table-wrap" style="margin-top: 1.5rem;">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Item</th>
+                <th>Qty</th>
+                <th>Condition</th>
+                <th>Location</th>
+                <th>Notes</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td><strong>{{ item.item_name }}</strong></td>
+                <td>{{ item.quantity }}</td>
+                <td>
+                    {% if item.condition %}
+                    <span class="badge badge-{{ 'completed' if item.condition == 'good' else 'pending' if item.condition == 'fair' else 'urgent' }}">{{ item.condition|replace('_',' ')|capitalize }}</span>
+                    {% else %}—{% endif %}
+                </td>
+                <td>{{ item.location or '—' }}</td>
+                <td>{{ item.notes or '—' }}</td>
+                <td>
+                    <div style="display: flex; gap: 0.25rem;">
+                        <a href="{{ url_for('inventory.edit', id=item.id) }}" class="btn-icon" title="Edit">✏️</a>
+                        <form method="POST" action="{{ url_for('inventory.delete', id=item.id) }}" class="inline-form" onsubmit="return confirm('Delete this item?')">
+                            <button type="submit" class="btn-icon btn-danger-icon" title="Delete">🗑️</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
 {% else %}
-<p>No inventory items tracked yet.</p>
+<p class="empty-state">No inventory items yet. <a href="{{ url_for('inventory.create') }}">Add the first one!</a></p>
 {% endif %}
 {% endblock %}

@@ -3,12 +3,42 @@
 {% block title %}Profile | Garden Commons{% endblock %}
 
 {% block content %}
-<div class="card" style="margin-bottom: 2rem;">
+<div class="card profile-card" style="margin-bottom: 2rem;">
     <h1>{{ current_user.username }}'s Profile</h1>
-    <p><strong>Role:</strong> <span class="badge badge-pending">{{ current_user.role|capitalize }}</span></p>
-    <p><strong>Total Contribution:</strong> {{ total_hours }} hours</p>
-    <a href="{{ url_for('work_logs.create') }}" class="btn btn-primary" style="margin-top: 1rem;">Log Work Hours</a>
+    <div class="profile-stats">
+        <div class="profile-stat">
+            <span class="badge badge-pending">{{ current_user.role|capitalize }}</span>
+        </div>
+        <div class="profile-stat">
+            <strong>Hours Contributed:</strong> {{ total_hours }}
+        </div>
+        <div class="profile-stat">
+            <strong>Harvests Logged:</strong> {{ harvest_count }}
+        </div>
+        <div class="profile-stat">
+            <strong>Total Harvested:</strong> {{ "%.1f"|format(total_harvested) }} lbs
+        </div>
+    </div>
+    <div style="margin-top: 1rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+        <a href="{{ url_for('work_logs.create') }}" class="btn btn-primary">Log Work Hours</a>
+        <a href="{{ url_for('harvest.create') }}" class="btn btn-secondary">Log Harvest</a>
+    </div>
 </div>
+
+{% if badges %}
+<h2>🏅 Badges Earned</h2>
+<div class="grid" style="margin-bottom: 2rem;">
+    {% for badge in badges %}
+    <div class="card badge-card">
+        <div class="badge-card-icon">{{ badge.badge_icon }}</div>
+        <div class="badge-card-info">
+            <strong>{{ badge.description }}</strong>
+            <small>Earned {{ badge.earned_at.strftime('%b %d, %Y') }}</small>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
 
 <h2>Recent Activity Log</h2>
 {% if logs %}
@@ -21,6 +51,6 @@
     {% endfor %}
 </div>
 {% else %}
-<p>No work logs found. Start helping out around the garden!</p>
+<p class="empty-state">No work logs found. Start helping out around the garden!</p>
 {% endif %}
 {% endblock %}

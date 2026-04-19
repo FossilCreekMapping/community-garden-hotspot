@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Edit Announcement | Garden Commons{% endblock %}
+{% block content %}
+<h1>Edit Announcement</h1>
+<div class="card form-card">
+    <form method="POST">
+        <div class="form-group">
+            <label for="title">Title</label>
+            <input type="text" name="title" id="title" class="form-control" value="{{ post.title }}" required>
+        </div>
+        <div class="form-group">
+            <label for="content">Content</label>
+            <textarea name="content" id="content" class="form-control" rows="5" required>{{ post.content }}</textarea>
+        </div>
+        <div class="form-group">
+            <label>
+                <input type="checkbox" name="is_pinned" {% if post.is_pinned %}checked{% endif %}> Pin this announcement
+            </label>
+        </div>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+        <a href="{{ url_for('announcements.index') }}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

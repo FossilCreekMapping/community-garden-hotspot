@@ -1,12 +1,10 @@
 {% extends "base.html" %}
-
-{% block title %}Garden Zones{% endblock %}
-
+{% block title %}Zones | Garden Commons{% endblock %}
 {% block content %}
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
-    <h1>Garden Zones</h1>
+<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <h1>🗺️ Garden Zones</h1>
     {% if current_user.role == 'admin' %}
-    <a href="{{ url_for('zones.create') }}" class="btn btn-primary">+ New Zone</a>
+    <a href="{{ url_for('zones.create') }}" class="btn btn-primary">+ Create Zone</a>
     {% endif %}
 </div>
 
@@ -14,13 +12,22 @@
 <div class="grid">
     {% for zone in zones %}
     <div class="card">
-        <h3><a href="{{ url_for('zones.detail', id=zone.id) }}" style="text-decoration: none; color: inherit;">{{ zone.name }}</a></h3>
-        <p style="margin-top: 0.5rem;">{{ zone.description }}</p>
-        <p style="font-size: 0.85rem; color: #666; margin-top: 1rem;">{{ zone.plants.count() }} plants tracked here.</p>
+        <h3><a href="{{ url_for('zones.detail', id=zone.id) }}" style="color: inherit; text-decoration: none;">{{ zone.name }}</a></h3>
+        <p style="font-size: 0.9rem; color: #555;">{{ zone.description or 'No description' }}</p>
+        <p style="font-size: 0.85rem; margin-top: 0.5rem;"><strong>Plants:</strong> {{ zone.plants.count() }}</p>
+        <div style="margin-top: 0.75rem; display: flex; gap: 0.5rem;">
+            <a href="{{ url_for('zones.detail', id=zone.id) }}" class="btn btn-sm btn-primary">View</a>
+            {% if current_user.role == 'admin' %}
+            <a href="{{ url_for('zones.edit', id=zone.id) }}" class="btn btn-sm btn-secondary">Edit</a>
+            <form method="POST" action="{{ url_for('zones.delete', id=zone.id) }}" class="inline-form" onsubmit="return confirm('Delete this zone and all its plants?')">
+                <button type="submit" class="btn btn-sm btn-danger-sm">Delete</button>
+            </form>
+            {% endif %}
+        </div>
     </div>
     {% endfor %}
 </div>
 {% else %}
-<p>No garden zones defined yet.</p>
+<p class="empty-state">No zones created yet. {% if current_user.role == 'admin' %}<a href="{{ url_for('zones.create') }}">Create the first one!</a>{% endif %}</p>
 {% endif %}
 {% endblock %}

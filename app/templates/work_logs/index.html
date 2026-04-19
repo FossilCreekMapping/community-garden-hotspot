@@ -1,24 +1,46 @@
 {% extends "base.html" %}
-
 {% block title %}Work Logs | Garden Commons{% endblock %}
-
 {% block content %}
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
-    <h1>All Work Logs</h1>
-    <a href="{{ url_for('work_logs.create') }}" class="btn btn-primary">+ Log Work</a>
+<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <h1>⏱️ Work Logs</h1>
+    <div style="display: flex; gap: 0.5rem;">
+        <a href="{{ url_for('work_logs.create') }}" class="btn btn-primary">+ Log Hours</a>
+        <a href="{{ url_for('export.worklogs_csv') }}" class="btn btn-secondary">📥 Export CSV</a>
+    </div>
 </div>
 
 {% if logs %}
-<div class="grid">
-    {% for log in logs %}
-    <div class="card">
-        <p><strong>{{ log.volunteer.username }}</strong></p>
-        <p>Date: {{ log.date }} | Hours: {{ log.hours }}</p>
-        <p style="margin-top: 0.5rem;">{{ log.description }}</p>
-    </div>
-    {% endfor %}
+<div class="table-wrap" style="margin-top: 1.5rem;">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Volunteer</th>
+                <th>Hours</th>
+                <th>Description</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for log in logs %}
+            <tr>
+                <td>{{ log.date }}</td>
+                <td>{{ log.volunteer.username }}</td>
+                <td><strong>{{ log.hours }}</strong></td>
+                <td>{{ log.description }}</td>
+                <td>
+                    {% if log.user_id == current_user.id or current_user.role == 'admin' %}
+                    <form method="POST" action="{{ url_for('work_logs.delete', id=log.id) }}" class="inline-form" onsubmit="return confirm('Delete this work log?')">
+                        <button type="submit" class="btn-icon btn-danger-icon" title="Delete">🗑️</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
 </div>
 {% else %}
-<p>No work logs have been submitted yet.</p>
+<p class="empty-state">No work logs yet. <a href="{{ url_for('work_logs.create') }}">Log your first session!</a></p>
 {% endif %}
 {% endblock %}

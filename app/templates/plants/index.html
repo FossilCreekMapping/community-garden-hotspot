@@ -1,44 +1,72 @@
 {% extends "base.html" %}
-
 {% block title %}Plants | Garden Commons{% endblock %}
-
 {% block content %}
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
-    <h1>Plant Tracking</h1>
+<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <h1>🌿 Plants</h1>
     {% if current_user.role == 'admin' %}
     <a href="{{ url_for('plants.create') }}" class="btn btn-primary">+ Add Plant</a>
     {% endif %}
+</div>
+
+<div class="filter-bar" style="margin: 1rem 0;">
+    <form method="GET" action="{{ url_for('plants.index') }}" class="filter-form">
+        <input type="text" name="search" class="form-control form-control-sm" placeholder="Search plants..." value="{{ search }}">
+        <select name="status" class="form-control form-control-sm">
+            <option value="">All Statuses</option>
+            <option value="growing" {% if status_filter == 'growing' %}selected{% endif %}>Growing</option>
+            <option value="harvested" {% if status_filter == 'harvested' %}selected{% endif %}>Harvested</option>
+            <option value="failed" {% if status_filter == 'failed' %}selected{% endif %}>Failed</option>
+            <option value="dormant" {% if status_filter == 'dormant' %}selected{% endif %}>Dormant</option>
+        </select>
+        <select name="zone" class="form-control form-control-sm">
+            <option value="">All Zones</option>
+            {% for zone in zones %}
+            <option value="{{ zone.id }}" {% if zone_filter == zone.id %}selected{% endif %}>{{ zone.name }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-sm btn-primary">Filter</button>
+        {% if search or status_filter or zone_filter %}
+        <a href="{{ url_for('plants.index') }}" class="btn btn-sm btn-secondary">Clear</a>
+        {% endif %}
+    </form>
 </div>
 
 {% if plants %}
 <div class="grid">
     {% for plant in plants %}
     <div class="card">
-        <h3>{{ plant.name }} <small style="font-size: 0.8rem; color: #666; font-weight: normal;">{{ plant.species }}</small></h3>
-        <p style="margin-top: 0.5rem; display: flex; justify-content: space-between; align-items: center;">
-            <span>Zone: {{ plant.zone.name if plant.zone else 'Unassigned' }}</span>
-            <span class="badge badge-pending">{{ plant.status|capitalize }}</span>
+        <h3>{{ plant.name }}</h3>
+        {% if plant.species %}<p style="font-size: 0.9rem; color: #888;">{{ plant.species }}</p>{% endif %}
+        <p>
+            <span class="badge badge-{{ 'completed' if plant.status == 'growing' else 'pending' if plant.status == 'dormant' else 'urgent' if plant.status == 'failed' else 'medium' }}">{{ plant.status|capitalize }}</span>
+            {% if plant.zone %} · {{ plant.zone.name }}{% endif %}
         </p>
-        {% if plant.date_planted %}
-        <p style="font-size: 0.85rem; margin-top: 0.5rem;">Planted: {{ plant.date_planted }}</p>
-        {% endif %}
-        
-        <form method="POST" action="{{ url_for('plants.update_status', id=plant.id) }}" style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #eee;">
-            <div style="display: flex; gap: 0.5rem;">
-                <select name="status" class="form-control" style="padding: 0.25rem;">
+        {% if plant.date_planted %}<p style="font-size: 0.85rem;"><strong>Planted:</strong> {{ plant.date_planted }}</p>{% endif %}
+        {% if plant.expected_harvest_date %}<p style="font-size: 0.85rem;"><strong>Expected harvest:</strong> {{ plant.expected_harvest_date }}</p>{% endif %}
+        {% if plant.notes %}<p style="font-size: 0.85rem; color: #666; margin-top: 0.25rem;">{{ plant.notes }}</p>{% endif %}
+
+        <div style="margin-top: 0.75rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <form method="POST" action="{{ url_for('plants.update_status', id=plant.id) }}" class="inline-form">
+                <select name="status" class="form-control form-control-sm" style="width: auto; display: inline-block;">
                     <option value="growing" {% if plant.status == 'growing' %}selected{% endif %}>Growing</option>
                     <option value="harvested" {% if plant.status == 'harvested' %}selected{% endif %}>Harvested</option>
                     <option value="failed" {% if plant.status == 'failed' %}selected{% endif %}>Failed</option>
                     <option value="dormant" {% if plant.status == 'dormant' %}selected{% endif %}>Dormant</option>
                     <option value="transplanted" {% if plant.status == 'transplanted' %}selected{% endif %}>Transplanted</option>
                 </select>
-                <button type="submit" class="btn btn-secondary" style="padding: 0.25rem 0.5rem; font-size: 0.8rem;">Update</button>
-            </div>
-        </form>
+                <button type="submit" class="btn btn-sm btn-primary">Update</button>
+            </form>
+            <a href="{{ url_for('plants.edit', id=plant.id) }}" class="btn btn-sm btn-secondary">Edit</a>
+            {% if current_user.role == 'admin' %}
+            <form method="POST" action="{{ url_for('plants.delete', id=plant.id) }}" class="inline-form" onsubmit="return confirm('Delete this plant?')">
+                <button type="submit" class="btn btn-sm btn-danger-sm">Delete</button>
+            </form>
+            {% endif %}
+        </div>
     </div>
     {% endfor %}
 </div>
 {% else %}
-<p>No plants have been added to the tracker yet.</p>
+<p class="empty-state">No plants found matching your filters.</p>
 {% endif %}
 {% endblock %}

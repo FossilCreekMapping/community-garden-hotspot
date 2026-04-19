@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Offer Seeds | Garden Commons{% endblock %}
+{% block content %}
+<h1>🌰 Offer Seeds to the Community</h1>
+<div class="card form-card">
+    <form method="POST">
+        <div class="form-group">
+            <label for="variety">Seed Variety</label>
+            <input type="text" name="variety" id="variety" class="form-control" required placeholder="e.g., Cherokee Purple Tomato">
+        </div>
+        <div class="form-group">
+            <label for="description">Description</label>
+            <textarea name="description" id="description" class="form-control" rows="3" placeholder="e.g., Saved from last year's harvest, great flavor for sandwiches"></textarea>
+        </div>
+        <div class="form-group">
+            <label for="quantity_available">Quantity Available</label>
+            <input type="text" name="quantity_available" id="quantity_available" class="form-control" placeholder="e.g., ~50 seeds, 1 packet, handful">
+        </div>
+        <button type="submit" class="btn btn-primary">List Seeds</button>
+        <a href="{{ url_for('seeds.index') }}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

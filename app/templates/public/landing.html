@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Garden Commons — A community garden where neighbors grow together. Join us to plant, harvest, and share.">
+    <title>Welcome to Garden Commons</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="landing-page">
+    <nav class="navbar navbar-landing">
+        <div class="container nav-container">
+            <a href="{{ url_for('public.landing') }}" class="brand">🌱 Garden Commons</a>
+            <ul class="nav-links" id="nav-links">
+                <li><a href="#about">About</a></li>
+                <li><a href="#stats">Our Impact</a></li>
+                <li><a href="{{ url_for('auth.login') }}">Login</a></li>
+                <li><a href="{{ url_for('auth.register') }}" class="btn btn-sm btn-accent">Join Us</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section class="landing-hero">
+        <div class="container">
+            <h1 class="hero-title">Grow Together,<br>Harvest Together</h1>
+            <p class="hero-subtitle">A community-powered garden where neighbors plant, tend, and share the bounty. Everyone is welcome.</p>
+            <div class="hero-actions">
+                <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">🌻 Join Our Garden</a>
+                <a href="#about" class="btn btn-outline btn-lg">Learn More</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="stats" class="landing-stats">
+        <div class="container">
+            <div class="grid stats-grid">
+                <div class="card stat-card">
+                    <div class="stat-value">{{ growing_count }}</div>
+                    <h3>Plants Growing</h3>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-value">{{ zone_count }}</div>
+                    <h3>Garden Zones</h3>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="about" class="landing-about">
+        <div class="container">
+            <h2>What is Garden Commons?</h2>
+            <div class="grid about-grid">
+                <div class="card">
+                    <h3>🌱 Track Plants</h3>
+                    <p>Monitor every plant from seed to harvest across all garden zones. Know what's growing, where, and when it's ready.</p>
+                </div>
+                <div class="card">
+                    <h3>📋 Coordinate Tasks</h3>
+                    <p>Assign watering duties, weeding schedules, and seasonal tasks. Everyone knows what needs doing.</p>
+                </div>
+                <div class="card">
+                    <h3>🥕 Log Harvests</h3>
+                    <p>Record every harvest, track donations to food banks, and celebrate what the community has grown together.</p>
+                </div>
+                <div class="card">
+                    <h3>🌰 Share Seeds</h3>
+                    <p>Swap seeds and starts with fellow gardeners. Reduce costs and preserve heirloom varieties.</p>
+                </div>
+                <div class="card">
+                    <h3>📸 Photo Journal</h3>
+                    <p>Capture the garden's story with photos. Watch the seasons change and share the beauty.</p>
+                </div>
+                <div class="card">
+                    <h3>🤝 Build Community</h3>
+                    <p>Announcements, leaderboards, and shared tools. Gardening is better together.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {% if announcements %}
+    <section class="landing-announcements">
+        <div class="container">
+            <h2>📢 Latest from the Garden</h2>
+            <div class="grid">
+                {% for post in announcements %}
+                <div class="card {% if post.is_pinned %}pinned{% endif %}">
+                    <h4>{% if post.is_pinned %}📌 {% endif %}{{ post.title }}</h4>
+                    <p>{{ post.content }}</p>
+                    <small style="color: #666;">{{ post.created_at.strftime('%b %d, %Y') }}</small>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="landing-cta">
+        <div class="container" style="text-align: center;">
+            <h2>Ready to get your hands dirty?</h2>
+            <p>Join our community and help the garden thrive.</p>
+            <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">🌻 Sign Up Free</a>
+        </div>
+    </section>
+
+    <footer class="site-footer">
+        <div class="container footer-content">
+            <div class="footer-brand">🌱 Garden Commons</div>
+            <div class="footer-tagline">Built with 🌻 for community growers</div>
+        </div>
+    </footer>
+</body>
+</html>

@@ -16,6 +16,11 @@ def create_app():
     app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'default-dev-key')
     app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('DATABASE_URL', 'sqlite:///garden.db')
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+    app.config['UPLOAD_FOLDER'] = os.path.join(app.static_folder, 'uploads')
+    app.config['MAX_CONTENT_LENGTH'] = 8 * 1024 * 1024  # 8MB max upload
+
+    # Ensure upload directory exists
+    os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
 
     db.init_app(app)
     login_manager.init_app(app)
@@ -26,6 +31,7 @@ def create_app():
     def load_user(user_id):
         return db.session.get(User, int(user_id))
 
+    # Existing blueprints
     from app.routes.auth import auth as auth_bp
     app.register_blueprint(auth_bp)
 
@@ -49,6 +55,28 @@ def create_app():
 
     from app.routes.inventory import inventory as inventory_bp
     app.register_blueprint(inventory_bp)
+
+    # New feature blueprints
+    from app.routes.harvest import harvest as harvest_bp
+    app.register_blueprint(harvest_bp)
+
+    from app.routes.watering import watering as watering_bp
+    app.register_blueprint(watering_bp)
+
+    from app.routes.photos import photos as photos_bp
+    app.register_blueprint(photos_bp)
+
+    from app.routes.seeds import seeds as seeds_bp
+    app.register_blueprint(seeds_bp)
+
+    from app.routes.pests import pests as pests_bp
+    app.register_blueprint(pests_bp)
+
+    from app.routes.public import public as public_bp
+    app.register_blueprint(public_bp)
+
+    from app.routes.export import export as export_bp
+    app.register_blueprint(export_bp)
 
     with app.app_context():
         from app import models  # Ensure all models are registered

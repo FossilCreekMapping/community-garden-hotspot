@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Pest & Disease Reports | Garden Commons{% endblock %}
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <h1>🐛 Pest & Disease Reports</h1>
+    <a href="{{ url_for('pests.create') }}" class="btn btn-primary">+ Report Issue</a>
+</div>
+
+<div class="filter-bar" style="margin: 1rem 0;">
+    <a href="{{ url_for('pests.index') }}" class="btn btn-sm {% if not show_resolved %}btn-primary{% else %}btn-secondary{% endif %}">Active</a>
+    <a href="{{ url_for('pests.index', resolved='1') }}" class="btn btn-sm {% if show_resolved %}btn-primary{% else %}btn-secondary{% endif %}">All (incl. resolved)</a>
+</div>
+
+{% if reports %}
+<div class="grid">
+    {% for report in reports %}
+    <div class="card pest-card {% if report.is_resolved %}pest-resolved{% endif %}">
+        <div style="display: flex; justify-content: space-between; align-items: start;">
+            <h3>{{ report.pest_name }}</h3>
+            <span class="badge badge-{{ report.severity }}">{{ report.severity|capitalize }}</span>
+        </div>
+        <p><strong>Zone:</strong> {{ report.zone.name }}</p>
+        {% if report.description %}
+        <p style="font-size: 0.9rem; color: #555;">{{ report.description }}</p>
+        {% endif %}
+        {% if report.treatment %}
+        <p style="font-size: 0.9rem;"><strong>Treatment:</strong> {{ report.treatment }}</p>
+        {% endif %}
+        <small style="color: #666;">Reported by {{ report.reporter.username }} on {{ report.date_reported }}</small>
+
+        {% if report.is_resolved %}
+        <p class="pest-status-resolved">✅ Resolved {{ report.date_resolved }}</p>
+        {% else %}
+        <div style="margin-top: 0.75rem; display: flex; gap: 0.5rem;">
+            <form method="POST" action="{{ url_for('pests.resolve', id=report.id) }}">
+                <input type="text" name="treatment" class="form-control" placeholder="Treatment used..." style="margin-bottom: 0.5rem;">
+                <button type="submit" class="btn btn-primary">✅ Mark Resolved</button>
+            </form>
+        </div>
+        {% endif %}
+
+        {% if report.reported_by == current_user.id or current_user.role == 'admin' %}
+        <form method="POST" action="{{ url_for('pests.delete', id=report.id) }}" class="inline-form" style="margin-top: 0.5rem;" onsubmit="return confirm('Delete this report?')">
+            <button type="submit" class="btn-icon btn-danger-icon" title="Delete">🗑️</button>
+        </form>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<p class="empty-state">No {{ 'active ' if not show_resolved else '' }}pest reports. The garden is healthy! 🎉</p>
+{% endif %}
+{% endblock %}

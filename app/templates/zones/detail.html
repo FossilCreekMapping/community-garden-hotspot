@@ -1,24 +1,39 @@
 {% extends "base.html" %}
-
-{% block title %}{{ zone.name }} | Zones{% endblock %}
-
+{% block title %}{{ zone.name }} | Garden Commons{% endblock %}
 {% block content %}
-<div class="card" style="margin-bottom: 2rem;">
-    <h1>{{ zone.name }}</h1>
-    <p>{{ zone.description }}</p>
-    <a href="{{ url_for('zones.index') }}" class="btn btn-secondary" style="margin-top: 1rem;">Back</a>
+<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <h1>🗺️ {{ zone.name }}</h1>
+    {% if current_user.role == 'admin' %}
+    <a href="{{ url_for('zones.edit', id=zone.id) }}" class="btn btn-secondary">Edit Zone</a>
+    {% endif %}
 </div>
 
-<h2>Plants in this Zone</h2>
+{% if zone.description %}
+<p style="font-size: 1.1rem; color: #555; margin-bottom: 1.5rem;">{{ zone.description }}</p>
+{% endif %}
+
+<h2>Plants in this Zone ({{ zone.plants.count() }})</h2>
+{% if zone.plants.count() > 0 %}
 <div class="grid">
     {% for plant in zone.plants %}
     <div class="card">
-        <h4>{{ plant.name }} ({{ plant.species }})</h4>
-        <p><strong>Status:</strong> <span class="badge badge-{{ plant.status }}">{{ plant.status|capitalize }}</span></p>
-        <p><strong>Planted:</strong> {{ plant.date_planted }}</p>
+        <h3>{{ plant.name }}</h3>
+        {% if plant.species %}<p style="font-size: 0.9rem; color: #888;">{{ plant.species }}</p>{% endif %}
+        <p><span class="badge badge-{{ 'completed' if plant.status == 'growing' else 'pending' }}">{{ plant.status|capitalize }}</span></p>
+        {% if plant.date_planted %}<p style="font-size: 0.85rem;"><strong>Planted:</strong> {{ plant.date_planted }}</p>{% endif %}
+        {% if plant.expected_harvest_date %}<p style="font-size: 0.85rem;"><strong>Expected harvest:</strong> {{ plant.expected_harvest_date }}</p>{% endif %}
+        {% if plant.notes %}<p style="font-size: 0.85rem; color: #666;">{{ plant.notes }}</p>{% endif %}
+        <div style="margin-top: 0.75rem;">
+            <a href="{{ url_for('plants.edit', id=plant.id) }}" class="btn btn-sm btn-secondary">Edit</a>
+        </div>
     </div>
-    {% else %}
-    <p>No plants tracked in this zone yet.</p>
     {% endfor %}
+</div>
+{% else %}
+<p class="empty-state">No plants in this zone yet. <a href="{{ url_for('plants.create') }}">Add one!</a></p>
+{% endif %}
+
+<div style="margin-top: 1.5rem;">
+    <a href="{{ url_for('zones.index') }}" class="btn btn-secondary">← Back to Zones</a>
 </div>
 {% endblock %}
