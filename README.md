@@ -34,17 +34,23 @@ A Flask-based community garden management system designed for local deployment. 
 ### Local Development (Mac)
 
 1. Open your terminal and navigate to the project directory:
+
    ```bash
    cd /Users/fossilcreek/Documents/local_dev/community-garden-hotspot
    ```
+
 2. Run the setup script to install dependencies (only needed the first time):
+
    ```bash
    ./setup.sh
    ```
+
 3. Start the application:
+
    ```bash
    ./run.sh
    ```
+
 4. Access the app in your browser at: `http://localhost:5001` or `http://127.0.0.1:5001`
 5. Visit the public landing page at: `http://localhost:5001/welcome`
 
@@ -54,13 +60,16 @@ A Flask-based community garden management system designed for local deployment. 
 
 1. **Deploy Code**
    Open a **local terminal** on your Mac (not inside the SSH session) and use `rsync` to sync:
+
    ```bash
    cd /Users/fossilcreek/Documents/local_dev/community-garden-hotspot
    rsync -av --exclude 'venv' --exclude '__pycache__' --exclude 'instance' ./ doug@woodhaven.local:~/community-garden-hotspot/
    ```
+
    > **Note:** `--exclude 'instance'` prevents overwriting the remote database. Remove this flag if you intentionally want to push a fresh database.
 
 2. **Start the Server**
+
    ```bash
    ssh doug@woodhaven.local
    cd ~/community-garden-hotspot
@@ -69,7 +78,7 @@ A Flask-based community garden management system designed for local deployment. 
    ```
 
 3. **Access the Live App**
-   👉 **http://woodhaven.local:5001/**
+   👉 **<http://woodhaven.local:5001/>**
 
 ---
 
