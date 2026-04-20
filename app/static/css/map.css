@@ -1,0 +1,112 @@
+/* Map Container Styles */
+.map-page-container {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 160px); /* Adjust based on navbar/footer height */
+    margin-top: 1rem;
+}
+
+.map-header {
+    margin-bottom: 1rem;
+}
+
+.map-header h2 {
+    margin: 0;
+    color: var(--forest-green);
+}
+
+.map-header p {
+    margin: 0;
+    color: var(--text-muted);
+}
+
+.map-container {
+    display: flex;
+    flex: 1;
+    background: var(--white);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    border: 1px solid #ddd;
+}
+
+#garden-map {
+    flex: 1;
+    height: 100%;
+}
+
+/* Map Overlay / Sidebar */
+.map-overlay-panel {
+    width: 250px;
+    background: var(--white);
+    padding: 1.25rem;
+    border-left: 1px solid #eee;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    z-index: 1000;
+}
+
+.map-overlay-panel h3 {
+    margin-top: 0;
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+    color: var(--dark-green);
+    border-bottom: 2px solid var(--pale-green);
+    padding-bottom: 0.25rem;
+}
+
+.layer-toggles {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.layer-toggles label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    cursor: pointer;
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--border-radius-sm);
+    transition: background var(--transition);
+}
+
+.layer-toggles label:hover {
+    background: var(--bg-color);
+}
+
+.layer-toggles input[type="checkbox"] {
+    accent-color: var(--primary-green);
+}
+
+.save-status {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-style: italic;
+    margin-top: auto;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .map-page-container {
+        height: auto;
+        min-height: 80vh;
+    }
+    
+    .map-container {
+        flex-direction: column;
+    }
+    
+    #garden-map {
+        min-height: 400px;
+    }
+    
+    .map-overlay-panel {
+        width: 100%;
+        border-left: none;
+        border-top: 1px solid #eee;
+    }
+}

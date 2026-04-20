@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(chmod +x /Users/fossilcreek/Documents/local_dev/community-garden-hotspot/scripts/vendor_libs.sh /Users/fossilcreek/Documents/local_dev/community-garden-hotspot/scripts/download_tiles.py)",
+      "Bash(chmod +x /Users/fossilcreek/Documents/local_dev/community-garden-hotspot/scripts/install_service.sh)"
+    ]
+  }
+}

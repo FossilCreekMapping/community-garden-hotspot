@@ -32,6 +32,7 @@ class Zone(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100), unique=True, nullable=False)
     description = db.Column(db.Text)
+    geojson = db.Column(db.Text)
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
     plants = db.relationship('Plant', backref='zone', lazy='dynamic')
     photos = db.relationship('GardenPhoto', backref='zone', lazy='dynamic')
@@ -45,6 +46,7 @@ class Plant(db.Model):
     species = db.Column(db.String(100))
     status = db.Column(db.String(50), default='growing')  # growing, harvested, failed, dormant, transplanted
     zone_id = db.Column(db.Integer, db.ForeignKey('zones.id'))
+    geojson = db.Column(db.Text)
     date_planted = db.Column(db.Date)
     expected_harvest_date = db.Column(db.Date)
     days_to_maturity = db.Column(db.Integer)
@@ -87,6 +89,7 @@ class InventoryItem(db.Model):
     quantity = db.Column(db.Integer, default=0, nullable=False)
     condition = db.Column(db.String(50))
     location = db.Column(db.String(150))
+    geojson = db.Column(db.Text)
     notes = db.Column(db.Text)
 
 # ---- NEW MODELS ----
@@ -165,3 +168,14 @@ class UserBadge(db.Model):
     badge_icon = db.Column(db.String(10), nullable=False)  # emoji
     description = db.Column(db.String(200))
     earned_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+
+class MapFeature(db.Model):
+    __tablename__ = 'map_features'
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(150))
+    layer_type = db.Column(db.String(50)) # Boundary, Trail, Building, Planned Area, Water Body, Marker
+    geometry_type = db.Column(db.String(50)) # Point, LineString, Polygon
+    geojson = db.Column(db.Text)
+    properties = db.Column(db.Text) # JSON string
+    status = db.Column(db.String(50)) # e.g. for Planned Area
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))

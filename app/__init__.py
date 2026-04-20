@@ -78,6 +78,12 @@ def create_app():
     from app.routes.export import export as export_bp
     app.register_blueprint(export_bp)
 
+    from app.routes.map_api import map_api
+    app.register_blueprint(map_api)
+
+    from app.routes.map_view import map_view
+    app.register_blueprint(map_view)
+
     with app.app_context():
         from app import models  # Ensure all models are registered
         db.create_all()

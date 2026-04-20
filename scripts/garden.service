@@ -1,0 +1,20 @@
+[Unit]
+Description=Garden Commons — Woodhaven Living Laboratory
+After=network.target
+
+[Service]
+Type=simple
+User=__USER__
+WorkingDirectory=__APP_DIR__
+ExecStart=__APP_DIR__/venv/bin/gunicorn \
+    --workers 2 \
+    --bind 0.0.0.0:5001 \
+    --timeout 60 \
+    --access-logfile /var/log/garden-commons/access.log \
+    --error-logfile  /var/log/garden-commons/error.log \
+    wsgi:app
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

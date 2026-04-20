@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}Map — Garden Commons{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet-geoman.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/map.css') }}">
+
+<div class="map-page-container">
+    <div class="map-header">
+        <h2>🗺️ Garden Map</h2>
+        <p>Interactive layout of the Woodhaven Living Laboratory.</p>
+    </div>
+
+    <div class="map-container">
+        <div id="garden-map"></div>
+        <div class="map-overlay-panel">
+            <h3>Layers</h3>
+            <div class="layer-toggles" id="layer-toggles">
+                <label><input type="checkbox" value="Management Zone" checked> Management Zones</label>
+                <label><input type="checkbox" value="Plant" checked> Plants</label>
+                <label><input type="checkbox" value="Boundary" checked> Boundaries</label>
+                <label><input type="checkbox" value="Trail" checked> Trails</label>
+                <label><input type="checkbox" value="Building" checked> Buildings</label>
+                <label><input type="checkbox" value="Inventory"> Inventory</label>
+            </div>
+            <div id="save-status" class="save-status"></div>
+        </div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='vendor/leaflet.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/leaflet-geoman.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/map.js') }}"></script>
+{% endblock %}
